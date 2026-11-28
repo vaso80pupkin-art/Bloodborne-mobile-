@@ -519,6 +519,11 @@ function loadLocation(idx){
       {col:0,row:1,run:25,width:4.6,style:'wood'},
       {col:4,row:0,run:28,width:3.4,style:'rope'}
     ];
+  stageReachabilityAudit=auditStageReachability(idx,floorRooms,stairSpecs,true);
+  if(!stageReachabilityAudit.allReachable){
+    console.error('[BB] Недостижимые комнаты со spawn-контентом:',stageReachabilityAudit.missing);
+    notify('ОШИБКА МАРШРУТА: часть содержимого скрыта');
+  }
   const stairHoles=stairSpecs.map(spec=>{
     if(spec.col!==undefined){
       const roomX=ox+spec.col*ROOM_WORLD_SIZE,roomZ=oz+spec.row*ROOM_WORLD_SIZE;
@@ -599,6 +604,7 @@ function loadLocation(idx){
     for(const room of floorRooms[floor]){
       const index=room.roomIndex,isStart=floor===0&&index===0,isBoss=floor===1&&index===ROOMS_PER_FLOOR-1;
       if(isStart) continue;
+      if(!stageReachabilityAudit.reachableKeys.has(`${floor}:${index}`)) continue;
       const point=roomSpawnPoint(room,(idx+1)*100003+(floor+1)*19997+(index+1)*7919);
       if(!isBoss){
         const palette=enemyPalettes[idx]||enemyPalettes[0];
@@ -621,7 +627,7 @@ function loadLocation(idx){
   const bx=bossRoom.roomX+bossCell*cellSize;
   const bz=bossRoom.roomZ+bossCell*cellSize;
   if(idx===3) buildCastleInterior(floorRooms,bossRoom);
-  spawnBoss(idx===3?'ПАУЧЬЯ МАТРИАРХА':(bossNames[idx]||bossNames[0]),bx,bz,FLOOR_LEVELS[1]);
+  if(stageReachabilityAudit.reachableKeys.has(`1:${ROOMS_PER_FLOOR-1}`)) spawnBoss(idx===3?'ПАУЧЬЯ МАТРИАРХА':(bossNames[idx]||bossNames[0]),bx,bz,FLOOR_LEVELS[1]);
   if(idx<2)addCampaignExit(idx+1,bx-3,bz,FLOOR_LEVELS[1]);
   updateStageLocationLabel(true);
 
@@ -629,6 +635,6 @@ function loadLocation(idx){
     createBloodStain(bloodStain.x,bloodStain.z,bloodStain.echoes,bloodStain.loc,bloodStain.floorY||0);
   }
 
-  worldTutorialTimers=[2500,5500,8500].map((delay,i)=>setTimeout(()=>showTutorial(['Свайп по пустой части — поворот камеры','Двойной тап — перекат','Заряжайте атаку для ×3 урона!'][i]),delay));
+  worldTutorialTimers=[2500,5500,8500].map((delay,i)=>setTimeout(()=>showTutorial(['Свайп по пустой части — камера; DODGE — backstep/quickstep/roll','БЕГ — видимая кнопка или Shift; сильный стик тоже включает бег','Заряжайте атаку для ×3 урона!'][i]),delay));
   applyBrightness();
 }

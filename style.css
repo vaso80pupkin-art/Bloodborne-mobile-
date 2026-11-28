@@ -9,6 +9,12 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
 #orientationOverlay p{font-size:13px;color:#b8a27a;max-width:340px;line-height:1.6;margin-bottom:18px}
 #btnLandscapeMode{background:#211408;border:1px solid #a88838;color:#ddb858;padding:12px 20px;font:700 13px 'Cinzel',serif;letter-spacing:2px;touch-action:manipulation}
 @media (orientation:portrait){#orientationOverlay{display:flex}}
+#webglErrorOverlay{display:none;position:fixed;inset:0;z-index:11000;background:rgba(3,2,3,.94);align-items:center;justify-content:center;text-align:center;padding:24px;color:#ddb858}
+#webglErrorOverlay.show{display:flex}
+.webgl-error-card{max-width:440px;padding:28px 30px;background:radial-gradient(ellipse at center,#281815,#0b0707 78%);border:1px solid #8a6828;box-shadow:0 0 35px rgba(0,0,0,.8)}
+.webgl-error-card h1{font:700 18px 'Cinzel Decorative',serif;letter-spacing:2px;margin:0 0 14px}
+.webgl-error-card p{color:#c2ae86;line-height:1.6;font-size:13px;margin:0 0 20px}
+#btnWebGLRetry{background:#211408;border:1px solid #a88838;color:#ddb858;padding:12px 20px;font:700 12px 'Cinzel',serif;letter-spacing:2px;cursor:pointer;touch-action:manipulation}
 .screen{position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000;z-index:10}
 .screen.active{display:flex}
 #mainMenu{background:radial-gradient(ellipse at 50% 30%,rgba(90,10,10,0.4),transparent 60%),radial-gradient(ellipse at 50% 90%,rgba(40,6,6,0.55),transparent 70%),linear-gradient(180deg,#030102 0%,#0d0405 45%,#050202 100%)}
@@ -94,10 +100,11 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
 .stick-knob.sprint{background:radial-gradient(circle at 35% 35%,rgba(220,160,70,0.7),rgba(140,90,30,0.8));border-color:rgba(230,180,90,0.8)}
 
 .right-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
-.btn-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"gun transform" "attack .";gap:10px}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"gun transform" "attack dodge";gap:10px}
 #btnAttack{grid-area:attack}
 #btnGun{grid-area:gun}
 #btnTransform{grid-area:transform}
+#btnDodge{grid-area:dodge}
 .act-btn{width:70px;height:70px;background:radial-gradient(circle,rgba(38,38,48,0.85),rgba(14,14,20,0.9));border:2px solid rgba(120,120,140,0.5);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.1s;pointer-events:auto;position:relative}
 .target-lock-btn{display:none}
 .target-lock-btn.is-visible{display:flex}
@@ -107,6 +114,11 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
 .act-btn svg{width:36px;height:36px;fill:#d0d0d0}
 .act-btn.transform svg{fill:#7088dd}
 .act-btn.transform.active{background:radial-gradient(circle,rgba(50,80,170,0.85),rgba(16,30,100,0.9));border-color:rgba(100,140,230,0.9)}
+.labeled-control{flex-direction:column;color:#e4c887;font:700 11px 'Cinzel',serif;letter-spacing:1px}
+.labeled-control small,.sprint-btn small{font-size:8px;letter-spacing:1px;color:#a88b58}
+.right-action-row{display:flex;align-items:center;gap:10px;pointer-events:none}
+.sprint-btn{width:60px;height:48px;border:2px solid rgba(168,136,56,.65);border-radius:8px;background:rgba(20,12,8,.92);color:#e4c887;font:700 11px 'Cinzel',serif;letter-spacing:1px;pointer-events:auto;cursor:pointer}
+.sprint-btn.active{background:rgba(112,65,18,.96);border-color:#edbd53;box-shadow:0 0 16px rgba(220,160,50,.55)}
 #btnTransform .target-lock-icon{display:none}
 #btnTransform.target-available .weapon-switch-icon{display:none}
 #btnTransform.target-available .target-lock-icon{display:block}

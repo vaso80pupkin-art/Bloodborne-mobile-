@@ -44,6 +44,13 @@
   <p>Игра поддерживает только горизонтальную ориентацию. Нажмите кнопку для блокировки экрана или поверните устройство вручную.</p>
   <button id="btnLandscapeMode">ВКЛЮЧИТЬ ГОРИЗОНТАЛЬНЫЙ РЕЖИМ</button>
 </div>
+<div id="webglErrorOverlay" role="alertdialog" aria-modal="true" aria-labelledby="webglErrorTitle">
+  <div class="webgl-error-card">
+    <h1 id="webglErrorTitle">3D-ГРАФИКА НЕ ЗАПУЩЕНА</h1>
+    <p id="webglErrorText">WebGL недоступен или временно потерял контекст. Игра не потеряна — можно повторить запуск.</p>
+    <button id="btnWebGLRetry" type="button">ПОВТОРИТЬ ЗАПУСК</button>
+  </div>
+</div>
 
 <div class="hud" id="gameHUD">
   <div class="vignette" id="vignette"></div>
@@ -136,8 +143,9 @@
         <svg class="weapon-switch-icon" viewBox="0 0 24 24"><path d="M4 4l6 6-2 2L2 6l2-2zm14 14l2-2 6 6-2 2-6-6zM8 4h4v2H8V4zm8 12h2v4h-2v-4z"/></svg>
         <svg class="target-lock-icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7V2zm2 0v8h8a10 10 0 0 0-8-8z"/></svg>
       </div>
+      <button class="act-btn labeled-control" id="btnDodge" type="button" aria-label="Уклонение"><span>SHIFT</span><small>DODGE</small></button>
     </div>
-    <div class="vial-btn" id="btnVial"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v3c2 0 4 2 4 4v9c0 1-1 2-2 2H8c-1 0-2-1-2-2v-9c0-2 2-4 4-4V4H9V2z"/></svg></div>
+    <div class="right-action-row"><div class="vial-btn" id="btnVial"><svg viewBox="0 0 24 24"><path d="M9 2h6v2h-1v3c2 0 4 2 4 4v9c0 1-1 2-2 2H8c-1 0-2-1-2-2v-9c0-2 2-4 4-4V4H9V2z"/></svg></div><button class="sprint-btn" id="btnSprint" type="button" aria-label="Включить бег" aria-pressed="false">БЕГ<small>RUN</small></button></div>
   </div>
 </div>
 

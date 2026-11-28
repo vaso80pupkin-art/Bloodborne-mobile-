@@ -361,6 +361,7 @@ function setupCameraSwipe(){
     if(!el || typeof el.closest !== 'function') return false;
     return !!(
       el.closest('.act-btn') ||
+      el.closest('.sprint-btn') ||
       el.closest('.vial-btn') ||
       el.closest('.left-stick') ||
       el.closest('.tool-slot') ||
@@ -434,6 +435,8 @@ function setupCameraSwipe(){
 
 function setupButtons(){
   const atkBtn = $('btnAttack');
+  const webglRetry=$('btnWebGLRetry');
+  if(webglRetry&&!webglRetry._bound){webglRetry._bound=true;webglRetry.addEventListener('click',retryWebGL);}
   let chargeStart = 0, chargeInterval = null;
   cancelActiveAttackCharge=()=>{
     if(chargeInterval){ clearInterval(chargeInterval);chargeInterval=null; }
@@ -487,6 +490,23 @@ function setupButtons(){
   bind('btnGun',performGunshot);
   bind('btnTransform',performTransformOrLock);
   bind('btnVial',useVial);
+  bind('btnDodge',performDodge);
+  const sprintBtn=$('btnSprint');
+  if(sprintBtn){
+    const toggleSprint=()=>{player.sprintHeld=!player.sprintHeld;sprintBtn.classList.toggle('active',player.sprintHeld);sprintBtn.setAttribute('aria-pressed',String(player.sprintHeld));};
+    sprintBtn.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();if(gameMode===GameMode.PLAYING&&!stairFallAnimation)toggleSprint();},{passive:false});
+    sprintBtn.addEventListener('mousedown',e=>{e.preventDefault();if(gameMode===GameMode.PLAYING&&!stairFallAnimation)toggleSprint();});
+  }
+  if(!setupButtons._keyboard){
+    setupButtons._keyboard=true;
+    window.addEventListener('keydown',e=>{
+      if(gameMode!==GameMode.PLAYING||stairFallAnimation)return;
+      if(e.code==='Space'){e.preventDefault();performDodge();}
+      else if(e.key.toLowerCase()==='f'){e.preventDefault();performTransformOrLock();}
+      else if(e.key==='Shift'){player.sprintHeld=true;}
+    });
+    window.addEventListener('keyup',e=>{if(e.key==='Shift'){player.sprintHeld=false;const btn=$('btnSprint');if(btn){btn.classList.remove('active');btn.setAttribute('aria-pressed','false');}}});
+  }
   bind('worldInteractPrompt',activateNearbyWorldObject);
 
   $('btnLevelVig').addEventListener('click',()=>levelUp('vig'));
@@ -737,9 +757,11 @@ function renderSettingsTab(tab){
           <b style="color:#ddb858">УПРАВЛЕНИЕ:</b><br>
           • Левый стик — движение<br>
           • <b>Свайп по пустой части экрана</b> — поворот камеры<br>
-          • <b>Двойной тап по пустой части</b> — перекат<br>
+          • <b>DODGE / Space</b> — backstep, quickstep или roll по состоянию<br>
+          • <b>БЕГ / Shift</b> — включить бег; сильное отклонение стика тоже работает<br>
           • Долгое нажатие атаки — зарядка (×3 урона)<br>
-          • Кнопки справа — атака, выстрел, уклонение, трансформация<br>
+          • Кнопки справа — атака, выстрел, DODGE и БЕГ<br>
+          • <b>F</b> — lock-on при цели, иначе смена формы; touch-кнопка формы повторяет этот контекст<br>
           • Зелья и инструменты — внизу
         </p>
       </div>

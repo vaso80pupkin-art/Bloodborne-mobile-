@@ -400,7 +400,7 @@ function loop(){
   }
   if(moveData.active){
     const mag = Math.sqrt(moveData.x**2 + moveData.y**2);
-    if(mag > 0.75) player.sprintTime += dt; else player.sprintTime = 0;
+    if(player.sprintHeld || mag > 0.75) player.sprintTime += dt; else player.sprintTime = 0;
   } else player.sprintTime = 0;
 
   if(gameMode === GameMode.DREAM){
@@ -460,7 +460,7 @@ function loop(){
   } else if(moveData.active && !player.isAttacking && !player.isDodging){
     const previousZ=hunter.position.z;
     const mag = Math.sqrt(moveData.x**2 + moveData.y**2);
-    const sprintMult = mag>0.75?1.7:1.0;
+    const sprintMult = (player.sprintHeld || mag>0.75)?1.7:1.0;
     let speed = 0.14*sprintMult;
     let speedGemBonus = 1.0;
     player.bloodGems.forEach(gem => { if(gem && gem.id === 'speed') speedGemBonus = 1.3; });
@@ -722,7 +722,8 @@ function startGame(loadSave){
     
   } catch(err){
     console.error('[BB] startGame error:', err);
-    alert('Ошибка при запуске: ' + err.message);
+    if(typeof showWebGLError==='function')showWebGLError('Не удалось запустить охоту. Проверьте WebGL и повторите запуск.');
+    else notify('Ошибка при запуске: '+err.message);
   }
 }
 

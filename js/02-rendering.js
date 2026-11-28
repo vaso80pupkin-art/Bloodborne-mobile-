@@ -1,8 +1,27 @@
+function showWebGLError(message,restorable=false){
+  const overlay=$('webglErrorOverlay'),text=$('webglErrorText'),retry=$('btnWebGLRetry');
+  if(text)text.textContent=message||'Не удалось запустить 3D-графику.';
+  if(retry)retry.textContent=restorable?'ПОВТОРИТЬ ПОПЫТКУ':'ПОВТОРИТЬ ЗАПУСК';
+  if(overlay)overlay.classList.add('show');
+}
+function hideWebGLError(){const overlay=$('webglErrorOverlay');if(overlay)overlay.classList.remove('show');}
+function handleWebGLContextLost(event){event.preventDefault();showWebGLError('3D-контекст временно потерян. Подождите восстановления или повторите запуск.',true);}
+function handleWebGLContextRestored(){if(renderer){renderer.resetState();buildGraphicsPipeline();handleRendererResize();}hideWebGLError();if(typeof notify==='function')notify('3D-контекст восстановлен');}
+function retryWebGL(){
+  try{
+    if(renderer&&renderer.domElement&&renderer.domElement.isConnected){renderer.resetState();sceneInitialized=true;hideWebGLError();}
+    else{sceneInitialized=false;initScene();}
+    if(typeof createHunter==='function'&&!hunter)createHunter();
+    if(typeof setupMenuScene==='function'&&gameMode!==GameMode.PLAYING)setupMenuScene();
+  }catch(error){console.error('[BB] WebGL retry failed:',error);showWebGLError('WebGL недоступен на этом устройстве. Проверьте аппаратное ускорение и повторите попытку.');}
+}
 function initScene(){
   if(sceneInitialized) return;
-  sceneInitialized = true;
   const c = $('canvas-container');
-  if(!c){ console.error('[BB] canvas-container not found'); return; }
+  if(!c){ console.error('[BB] canvas-container not found'); showWebGLError('Не найден контейнер 3D-сцены.'); return; }
+  try{
+    const probe=document.createElement('canvas');
+    if(!(probe.getContext('webgl')||probe.getContext('experimental-webgl')))throw new Error('WebGL context unavailable');
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color(BASE_SKY_LANDSCAPE);
@@ -12,6 +31,8 @@ function initScene(){
   camera.position.set(0, 4, 8);
 
   renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});
+  renderer.domElement.addEventListener('webglcontextlost',handleWebGLContextLost,false);
+  renderer.domElement.addEventListener('webglcontextrestored',handleWebGLContextRestored,false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -60,12 +81,22 @@ function initScene(){
   scene.add(lightingRefs.glow);
 
   applyGraphicsQuality(graphicsQuality,{persist:false,saveGame:false});
-  addEventListener('resize', handleRendererResize);
+  if(!initScene._resizeBound){addEventListener('resize', handleRendererResize);initScene._resizeBound=true;}
 
   createRain();
   minimapCtx = $('minimapCanvas').getContext('2d');
   if(player.availableGems.length === 0) player.availableGems = [...BLOOD_GEMS];
   applyBrightness();
+    sceneInitialized=true;hideWebGLError();
+  }catch(error){
+    sceneInitialized=false;
+    if(renderer&&renderer.domElement&&renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);
+    if(renderer&&renderer.dispose)renderer.dispose();
+    renderer=null;scene=null;camera=null;
+    console.error('[BB] WebGL init failed:',error);
+    showWebGLError('WebGL недоступен или не смог запустить 3D-сцену. Повторите запуск.');
+    throw error;
+  }
 }
 
 let graphicsComposer=null,graphicsSSAOPass=null,graphicsBloomPass=null,graphicsFXAAPass=null;

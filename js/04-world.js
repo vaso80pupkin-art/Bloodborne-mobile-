@@ -498,7 +498,32 @@ function getStageRoomEdges(locationIndex,floorIndex){
   const floorPlan=plan.floors[floorIndex]||plan.floors[0];
   return new Set(floorPlan.edges.map(([a,b])=>stageEdgeKey(a,b)));
 }
-
+function auditStageReachability(locationIndex,floorRooms,stairSpecs=[],includeShortcuts=true){
+  const links=new Map(),add=(a,b)=>{if(!links.has(a))links.set(a,[]);links.get(a).push(b);};
+  const shortcutLinks=[],routeEdges=[];
+  for(let floor=0;floor<floorRooms.length;floor++){
+    const plan=STAGE_ROUTE_PLANS[locationIndex]||STAGE_ROUTE_PLANS[0];
+    (plan.floors[floor]||plan.floors[0]).edges.forEach(([a,b])=>{
+      const left=`${floor}:${a}`,right=`${floor}:${b}`;routeEdges.push([left,right]);add(left,right);add(right,left);
+    });
+    const shortcut=[`${floor}:2`,`${floor}:7`];shortcutLinks.push(shortcut);
+    if(includeShortcuts){routeEdges.push(shortcut);add(shortcut[0],shortcut[1]);add(shortcut[1],shortcut[0]);}
+  }
+  // Fixed fallback stair/elevator rooms keep authored content reachable even
+  // when generated dungeon metadata omits a room association.
+  const verticalRooms=new Set([2,4,5,8]);
+  stairSpecs.forEach(spec=>{if(Number.isInteger(spec.col)&&Number.isInteger(spec.row))verticalRooms.add(spec.row*ROOM_COLS+spec.col);});
+  verticalRooms.forEach(roomIndex=>{
+    if(roomIndex<ROOMS_PER_FLOOR){add(`0:${roomIndex}`,`1:${roomIndex}`);add(`1:${roomIndex}`,`0:${roomIndex}`);}
+  });
+  const start='0:0',visited=new Set([start]),queue=[start];
+  while(queue.length){const node=queue.shift();(links.get(node)||[]).forEach(next=>{if(!visited.has(next)){visited.add(next);queue.push(next);}});}
+  const missing=[];for(let floor=0;floor<floorRooms.length;floor++)for(const room of floorRooms[floor])if(!visited.has(`${floor}:${room.roomIndex}`))missing.push(`${floor}:${room.roomIndex}`);
+  const openKeys=new Set(visited),closedAudit=includeShortcuts?auditStageReachability(locationIndex,floorRooms,stairSpecs,false):null;
+  return {reachableKeys:openKeys,missing,allReachable:missing.length===0,
+    gateRoutes:{closed:closedAudit?closedAudit.reachableKeys:openKeys,open:openKeys,shortcutLinks,
+      closedEdges:closedAudit?closedAudit.gateRoutes.openEdges:routeEdges,openEdges:routeEdges}};
+}
 function buildStageFloor(locationIndex,floorIndex,ox,oz){
   const floorY=FLOOR_LEVELS[floorIndex],rooms=[],openEdges=getStageRoomEdges(locationIndex,floorIndex);
   const generatedLayout=locationIndex===3?window.BB_GENERATED_DUNGEON_LAYOUT:null;
