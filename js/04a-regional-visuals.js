@@ -138,10 +138,30 @@ function addStreetCrates(group,faces,seed){
   crates.instanceMatrix.needsUpdate=true;crates.castShadow=false;crates.receiveShadow=true;group.add(crates);
 }
 
+function addYharnamSetPieces(group,rooms,faces){
+  const streetRoom=rooms.find(room=>room.floorIndex===0&&room.roomIndex===5)||rooms.find(room=>room.floorIndex===0&&room.roomIndex===2);
+  if(streetRoom){
+    const cart=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x493324,roughness:0.96}),iron=new THREE.MeshStandardMaterial({color:0x282a31,metalness:0.72,roughness:0.4});
+    const bed=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.42,2.15),wood);bed.position.y=1.05;bed.rotation.y=-0.18;bed.castShadow=true;cart.add(bed);
+    const sideA=new THREE.Mesh(new THREE.BoxGeometry(4.7,0.65,0.12),wood);sideA.position.set(0,1.48,-1.03);sideA.rotation.y=-0.18;cart.add(sideA);
+    const sideB=sideA.clone();sideB.position.z=1.03;cart.add(sideB);
+    const wheelGeometry=new THREE.CylinderGeometry(0.78,0.78,0.22,12);
+    [-1,1].forEach(x=>{const wheel=new THREE.Mesh(wheelGeometry,iron);wheel.position.set(x*1.72,0.8,0);wheel.rotation.z=Math.PI/2;wheel.castShadow=true;cart.add(wheel);});
+    cart.position.set(streetRoom.roomX+cellSize*2.2,streetRoom.floorY,streetRoom.roomZ+cellSize*2.2);cart.rotation.y=0.24;group.add(cart);
+  }
+  const windowFaces=faces.filter(face=>face.floorIndex===0).slice(0,8);
+  if(windowFaces.length){
+    const windowGeometry=new THREE.PlaneGeometry(0.95,1.55),windowMaterial=new THREE.MeshBasicMaterial({color:0xb5794c,transparent:true,opacity:0.76,toneMapped:false}),windows=new THREE.InstancedMesh(windowGeometry,windowMaterial,windowFaces.length),dummy=new THREE.Object3D();
+    windowFaces.forEach((face,index)=>{dummy.position.set(face.x+face.nx*0.08,face.floorY+4.25,face.z+face.nz*0.08);dummy.rotation.set(0,face.yaw,0);dummy.scale.set(1,1+index%3*0.16,1);dummy.updateMatrix();windows.setMatrixAt(index,dummy.matrix);});
+    windows.instanceMatrix.needsUpdate=true;windows.castShadow=false;windows.receiveShadow=false;group.add(windows);
+    const windowGlow=new THREE.PointLight(0xd2864d,0.38,8,2);windowGlow.position.set(windowFaces[0].x+windowFaces[0].nx*0.6,windowFaces[0].floorY+4.2,windowFaces[0].z+windowFaces[0].nz*0.6);windowGlow.castShadow=false;registerGraphicsPointLight(windowGlow);group.add(windowGlow);
+  }
+}
+
 function buildYharnamStreetVisuals(floorRooms){
   const group=new THREE.Group(),rooms=floorRooms.flat();
   const faces=addArchedWallDetails(group,rooms,{seed:0x57ee71,maxPanels:14,width:1.9,height:3.45,baseY:2.45,panelColor:0x100e12,emissive:0x120805,emissiveIntensity:0.24,frameColor:0xa28c72,boarded:true,crossbars:[1.35,2.45],skipStartingChapel:true});
-  addStreetPuddles(group,rooms,0x5177a9);addStreetCrates(group,faces,0x3912ab);
+  addStreetPuddles(group,rooms,0x5177a9);addStreetCrates(group,faces,0x3912ab);addYharnamSetPieces(group,rooms,faces);
   if(group.children.length){scene.add(group);envObjects.push({mesh:group});}
 }
 
@@ -175,6 +195,14 @@ function buildCathedralInteriorVisuals(floorRooms){
     [seats,legs,backs].forEach(mesh=>{mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=true;group.add(mesh);});
   }
   addCathedralGroundTierVisuals(group,(floorRooms[0]||[]).filter(room=>room.floorIndex===0));
+  if(entrance){
+    const chandelier=new THREE.Group(),bronze=new THREE.MeshStandardMaterial({color:0x5a4632,metalness:0.72,roughness:0.38}),flame=new THREE.MeshBasicMaterial({color:0xffa04a,toneMapped:false});
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,0.12,7,18),bronze);ring.rotation.x=Math.PI/2;chandelier.add(ring);
+    const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,2.6,8),bronze);stem.position.y=1.3;chandelier.add(stem);
+    const light=new THREE.PointLight(0xffa45a,1.2,16,2);light.position.y=1.05;light.castShadow=false;registerGraphicsPointLight(light);chandelier.add(light);
+    for(let i=0;i<6;i++){const angle=i/6*Math.PI*2,candle=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.09,0.52,7),bronze);candle.position.set(Math.cos(angle)*0.88,0.15,Math.sin(angle)*0.88);chandelier.add(candle);const flameMesh=new THREE.Mesh(new THREE.SphereGeometry(0.11,7,5),flame);flameMesh.position.set(candle.position.x,0.48,candle.position.z);chandelier.add(flameMesh);}
+    chandelier.position.set(entrance.roomX+cellSize*3.5,entrance.floorY+7.8,entrance.roomZ+cellSize*3.5);group.add(chandelier);
+  }
   if(group.children.length){scene.add(group);envObjects.push({mesh:group});}
 }
 
@@ -576,6 +604,6 @@ function buildRegionalVisuals(locationIndex,floorRooms,ox,oz){
   if(!scene||!floorRooms)return;
   buildCathedralInteriorVisuals(floorRooms);
   if(locationIndex===0)buildYharnamStreetVisuals(floorRooms);
-  else if(locationIndex===2)buildGothicChasmAtmosphere(ox,oz);
+  else if(locationIndex===2){buildGothicChasmAtmosphere(ox,oz);buildMountainVisualAccents(ox,oz);buildMountainCanyonVisuals(ox,oz);}
   else if(locationIndex===3)buildNightmareCastleVisuals(floorRooms);
 }
