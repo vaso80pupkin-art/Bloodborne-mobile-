@@ -141,16 +141,21 @@ function addStreetCrates(group,faces,seed){
 function addYharnamSetPieces(group,rooms,faces){
   const streetRoom=rooms.find(room=>room.floorIndex===0&&room.roomIndex===5)||rooms.find(room=>room.floorIndex===0&&room.roomIndex===2);
   if(streetRoom){
-    const cart=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x493324,roughness:0.96}),iron=new THREE.MeshStandardMaterial({color:0x282a31,metalness:0.72,roughness:0.4});
+    const cart=new THREE.Group(),wood=new THREE.MeshStandardMaterial({color:0x795039,roughness:0.88}),iron=new THREE.MeshStandardMaterial({color:0x514b4c,metalness:0.58,roughness:0.48});
     const bed=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.42,2.15),wood);bed.position.y=1.05;bed.rotation.y=-0.18;bed.castShadow=true;cart.add(bed);
     const sideA=new THREE.Mesh(new THREE.BoxGeometry(4.7,0.65,0.12),wood);sideA.position.set(0,1.48,-1.03);sideA.rotation.y=-0.18;cart.add(sideA);
     const sideB=sideA.clone();sideB.position.z=1.03;cart.add(sideB);
     const wheelGeometry=new THREE.CylinderGeometry(0.78,0.78,0.22,12);
     [-1,1].forEach(x=>{const wheel=new THREE.Mesh(wheelGeometry,iron);wheel.position.set(x*1.72,0.8,0);wheel.rotation.z=Math.PI/2;wheel.castShadow=true;cart.add(wheel);});
     cart.position.set(streetRoom.roomX+cellSize*2.2,streetRoom.floorY,streetRoom.roomZ+cellSize*2.2);cart.rotation.y=0.24;group.add(cart);
+    const cartFill=new THREE.PointLight(0x7894aa,0.78,16,2);cartFill.position.set(cart.position.x,streetRoom.floorY+3.4,cart.position.z+1.8);cartFill.castShadow=false;registerGraphicsPointLight(cartFill);group.add(cartFill);
   }
   const windowFaces=faces.filter(face=>face.floorIndex===0).slice(0,8);
   if(windowFaces.length){
+    const surfaces=createSurfaceTextures(),facadeMaterial=new THREE.MeshStandardMaterial({color:0x8b8179,map:surfaces.wall,normalMap:surfaces.wallNormal,normalScale:new THREE.Vector2(0.8,0.8),roughnessMap:surfaces.wallRoughness,roughness:0.94,metalness:0.01,side:THREE.DoubleSide});
+    const facadeFaces=windowFaces.slice(0,4),facades=new THREE.InstancedMesh(new THREE.PlaneGeometry(3.7,7.4),facadeMaterial,facadeFaces.length),facadeDummy=new THREE.Object3D();
+    facadeFaces.forEach((face,index)=>{facadeDummy.position.set(face.x+face.nx*0.055,face.floorY+4.0,face.z+face.nz*0.055);facadeDummy.rotation.set(0,face.yaw,0);facadeDummy.scale.set(1,1,1);facadeDummy.updateMatrix();facades.setMatrixAt(index,facadeDummy.matrix);});
+    facades.instanceMatrix.needsUpdate=true;facades.castShadow=false;facades.receiveShadow=true;group.add(facades);
     const windowGeometry=new THREE.PlaneGeometry(0.95,1.55),windowMaterial=new THREE.MeshBasicMaterial({color:0xb5794c,transparent:true,opacity:0.76,toneMapped:false}),windows=new THREE.InstancedMesh(windowGeometry,windowMaterial,windowFaces.length),dummy=new THREE.Object3D();
     windowFaces.forEach((face,index)=>{dummy.position.set(face.x+face.nx*0.08,face.floorY+4.25,face.z+face.nz*0.08);dummy.rotation.set(0,face.yaw,0);dummy.scale.set(1,1+index%3*0.16,1);dummy.updateMatrix();windows.setMatrixAt(index,dummy.matrix);});
     windows.instanceMatrix.needsUpdate=true;windows.castShadow=false;windows.receiveShadow=false;group.add(windows);
