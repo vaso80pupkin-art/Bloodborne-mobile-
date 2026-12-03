@@ -25,6 +25,7 @@
 <script defer src="assets/levelgen/dungeon-layout.js"></script>
 <script defer src="js/00-state.js"></script>
 <script defer src="js/01-feedback.js"></script>
+<script defer src="js/01a-tutorial.js"></script>
 <script defer src="js/02-rendering.js"></script>
 <script defer src="js/hunter-rig.js"></script>
 <script defer src="js/03-models.js"></script>
@@ -94,7 +95,10 @@
     <div class="boss-name" id="bossName"></div>
     <div class="boss-bg"><div class="boss-fill" id="bossFill"></div></div>
   </div>
-  <div class="tutorial" id="tutorial"></div>
+  <div class="tutorial" id="tutorial" role="status" aria-live="polite">
+    <span class="tutorial-text" id="tutorialText"></span>
+    <button type="button" class="tutorial-skip" id="tutorialSkip">Пропустить туториал</button>
+  </div>
   <div class="dmg-flash" id="dmgFlash"></div>
   <div class="perfect-dodge" id="perfectDodge"></div>
 </div>
@@ -217,6 +221,7 @@
   <div class="settings-tabs">
     <button class="settings-tab active" data-stab="sound">🔊 ЗВУК</button>
     <button class="settings-tab" data-stab="screen">🖥 ЭКРАН</button>
+    <button class="settings-tab" data-stab="controls">🎮 УПРАВЛЕНИЕ</button>
     <button class="settings-tab" data-stab="about">ℹ ОБ ИГРЕ / ЭТАПЫ</button>
   </div>
   <div id="settingsContent"></div>

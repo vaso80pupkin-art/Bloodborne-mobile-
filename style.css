@@ -190,8 +190,11 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
 .dream-action:active{background:linear-gradient(180deg,#30200e,#1a1008);border-color:#a88838}
 .dream-action:disabled{opacity:0.35;cursor:not-allowed}
 .dream-action.primary{border-color:#dd9a3a;color:#ddb858;background:linear-gradient(180deg,#2e1c08,#181006)}
-.tutorial{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.82);border:1px solid #a88838;padding:8px 20px;color:#a88838;font-size:12px;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:15;white-space:nowrap}
-.tutorial.show{opacity:1}
+.tutorial{position:absolute;bottom:180px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(0,0,0,0.82);border:1px solid #a88838;padding:8px 14px 8px 20px;color:#a88838;font-size:12px;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:15;white-space:nowrap}
+.tutorial.show{opacity:1;pointer-events:auto}
+.tutorial-text{display:block}
+.tutorial-skip{background:transparent;border:1px solid #705428;color:#c7a855;padding:5px 8px;font:700 10px 'Cinzel',serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.tutorial-skip:active{background:rgba(168,136,56,.2);border-color:#ddb858}
 #lanternPrompt,#dollPrompt,#worldInteractPrompt{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(32,20,8,0.95),rgba(16,10,4,0.98));border:2px solid #dd9a3a;border-radius:8px;padding:14px 28px;color:#ddb858;font-family:'Cinzel Decorative',serif;font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;pointer-events:auto;cursor:pointer;z-index:30;box-shadow:0 0 30px rgba(200,140,40,0.7);opacity:0;transition:opacity 0.3s;display:none}
 #lanternPrompt.show,#dollPrompt.show,#worldInteractPrompt.show{opacity:1;display:block;animation:lanternPulse 1.6s infinite}
 @keyframes lanternPulse{0%,100%{box-shadow:0 0 30px rgba(200,140,40,0.7)}50%{box-shadow:0 0 50px rgba(220,180,60,1)}}
@@ -238,6 +241,7 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
 .settings-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:radial-gradient(circle,#ddb858,#8a6830);border:1px solid #ddb858;border-radius:50%;cursor:pointer;box-shadow:0 0 10px rgba(200,150,60,0.6)}
 .settings-row input[type=range]::-moz-range-thumb{width:20px;height:20px;background:#ddb858;border:1px solid #ddb858;border-radius:50%;cursor:pointer}
 .settings-row .val{color:#ddb858;font-weight:bold}
+.settings-help{margin-top:5px;color:#8a7858;font-size:11px;line-height:1.45;letter-spacing:.3px}
 .track-picker{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .track-btn{flex:1;min-width:80px;background:linear-gradient(180deg,#221408,#100a04);border:2px solid #5a3a20;color:#8a7858;padding:8px 10px;font-family:'Cinzel',serif;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;text-align:center;transition:all 0.2s}
 .track-btn.active{border-color:#dd9a3a;color:#ddb858;background:linear-gradient(180deg,#2e1c08,#181006);box-shadow:0 0 12px rgba(200,140,40,0.5)}
@@ -311,7 +315,8 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
   .prey-text { font-size: 34px; letter-spacing: 5px; }
   .death-text { font-size: 40px; letter-spacing: 8px; }
   .notif { font-size: 12px; padding: 10px 18px; letter-spacing: 2px; }
-  .tutorial { font-size: 10px; padding: 6px 14px; bottom: 265px; letter-spacing: 1px; white-space: normal; max-width: 90%; text-align: center; }
+  .tutorial { font-size: 9px; line-height: 1.25; padding: 4px 7px; bottom: 265px; gap: 6px; letter-spacing: .5px; white-space: normal; width: min(94%, 280px); max-width: 280px; text-align: center; }
+  .tutorial-skip { padding: 4px 5px; font-size: 8px; letter-spacing: .5px; }
   #lanternPrompt, #dollPrompt, #worldInteractPrompt { font-size: 12px; padding: 10px 20px; bottom: 250px; letter-spacing: 2px; }
   .bloodstain-hint { font-size: 11px; padding: 6px 14px; }
   .ach-popup { padding: 8px 16px; gap: 8px; top: 60px; }
@@ -323,6 +328,10 @@ body{overflow:hidden;background:#000;font-family:'Cinzel',serif;user-select:none
   .dream-action { font-size: 11px; padding: 7px 12px; }
   .pause-tab, .settings-tab { font-size: 10px; padding: 5px 10px; }
   .track-btn { font-size: 10px; padding: 6px 8px; }
+}
+@media (pointer: coarse) {
+  .tutorial { font-size: 9px; line-height: 1.25; padding: 4px 7px; gap: 6px; white-space: normal; width: min(94%, 280px); max-width: 280px; text-align: center; }
+  .tutorial-skip { padding: 4px 5px; font-size: 8px; letter-spacing: .5px; }
 }
 @media (orientation: landscape) {
   .menu-title { font-size: 56px; }

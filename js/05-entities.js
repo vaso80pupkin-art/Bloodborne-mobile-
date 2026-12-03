@@ -635,6 +635,6 @@ function loadLocation(idx){
     createBloodStain(bloodStain.x,bloodStain.z,bloodStain.echoes,bloodStain.loc,bloodStain.floorY||0);
   }
 
-  worldTutorialTimers=[2500,5500,8500].map((delay,i)=>setTimeout(()=>showTutorial(['Свайп по пустой части — камера; DODGE — backstep/quickstep/roll','БЕГ — видимая кнопка или Shift; сильный стик тоже включает бег','Заряжайте атаку для ×3 урона!'][i]),delay));
+  startTutorialSequence();
   applyBrightness();
 }

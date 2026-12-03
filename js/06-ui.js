@@ -708,13 +708,6 @@ function renderSettingsTab(tab){
         <div class="sr-label" style="margin-bottom:0"><b>💡 ПОДСКАЗКА</b></div>
         <div style="color:#8a7858;font-size:11px;line-height:1.5;margin-top:4px">200% — середина шкалы. «Небо» управляет фоном, туманом и луной; «Игра» — общим освещением сцены.</div>
       </div>
-      <div class="settings-row">
-        <div class="sr-label"><b>🎥 ЧУВСТВИТЕЛЬНОСТЬ КАМЕРЫ</b><span class="val" id="camVal">${Math.round(camSensitivity*100)}%</span></div>
-        <input type="range" id="camSlider" min="50" max="200" value="${Math.round(camSensitivity*100)}">
-      </div>
-      <div class="settings-row">
-        <div class="sr-label"><b>⬇ ИНВЕРСИЯ Y</b><input type="checkbox" id="invertCheck" style="transform:scale(1.4)" ${invertY?'checked':''}></div>
-      </div>
     `;
     document.querySelectorAll('.graphics-quality-btn').forEach(button=>button.addEventListener('click',()=>{
       setGraphicsMode(button.dataset.mode);
@@ -731,11 +724,32 @@ function renderSettingsTab(tab){
       $('gameVal').textContent = e.target.value + '%';
       applyBrightness();
     });
+  } else if(tab === 'controls'){
+    c.innerHTML = `
+      <div class="settings-row">
+        <div class="sr-label"><b>🎥 ЧУВСТВИТЕЛЬНОСТЬ КАМЕРЫ</b><span class="val" id="camVal">${Math.round(camSensitivity*100)}%</span></div>
+        <input type="range" id="camSlider" min="50" max="200" value="${Math.round(camSensitivity*100)}">
+      </div>
+      <div class="settings-row">
+        <div class="sr-label"><b>⬇ ИНВЕРСИЯ Y</b><input type="checkbox" id="invertCheck" style="transform:scale(1.4)" ${invertY?'checked':''}></div>
+      </div>
+      <div class="settings-row tutorial-setting-row">
+        <label class="sr-label" for="tutorialStartCheck">
+          <b>📖 ПОКАЗЫВАТЬ ТУТОРИАЛ ПРИ СТАРТЕ</b>
+          <input type="checkbox" id="tutorialStartCheck" style="transform:scale(1.4)" ${isTutorialEnabled()?'checked':''}>
+        </label>
+        <div class="settings-help">Три подсказки появятся после загрузки охоты. Настройка сохраняется на этом устройстве.</div>
+      </div>
+    `;
     $('camSlider').addEventListener('input', e => {
       camSensitivity = e.target.value / 100;
       $('camVal').textContent = e.target.value + '%';
     });
     $('invertCheck').addEventListener('change', e => { invertY = e.target.checked; });
+    $('tutorialStartCheck').addEventListener('change', e => {
+      setTutorialEnabled(e.target.checked);
+      sfx('menu');
+    });
   } else if(tab === 'about'){
     c.innerHTML = `
       <div class="about-text">

@@ -58,7 +58,9 @@ function showSpecialMessage(text, dur=2800){
 function showTutorial(t,dur=2500){
   const el = $('tutorial');
   if(!el) return;
-  el.textContent = t; el.classList.add('show');
+  const text = $('tutorialText');
+  if(text) text.textContent = t; else el.textContent = t;
+  el.classList.add('show');
   clearTimeout(el._t);
   el._t = setTimeout(()=>el.classList.remove('show'),dur);
 }
